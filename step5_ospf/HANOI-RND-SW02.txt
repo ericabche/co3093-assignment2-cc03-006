@@ -1,0 +1,25 @@
+enable
+configure terminal
+hostname HANOI-RND-SW02
+!
+! --- Routed links + Loopback0 ---
+interface Loopback0
+ ip address 10.20.255.3 255.255.255.255
+interface GigabitEthernet1/0/1
+ description to HANOI-RND-RTR01
+ no switchport
+ ip address 10.20.255.70 255.255.255.252
+ no shutdown
+!
+! --- OSPF: link-state routing, Dijkstra shortest paths (K&R 5.2.1, 5.3) ---
+! Same style as the course reference lab ('router ospf' + 'network').
+router ospf 20
+ router-id 10.20.255.3
+ passive-interface default
+! ^ no OSPF towards PCs, but VLAN subnets are still advertised
+ no passive-interface GigabitEthernet1/0/1
+ no passive-interface Vlan99
+! ^ backup path via the partner switch (failover demo)
+ network 10.20.0.0 0.0.255.255 area 0
+end
+write memory

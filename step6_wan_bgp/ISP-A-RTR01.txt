@@ -1,0 +1,30 @@
+enable
+configure terminal
+hostname ISP-A-RTR01
+!
+! Simulated ISP (not TVI equipment)
+interface Loopback0
+ description 'Internet' test address
+ ip address 192.0.2.1 255.255.255.255
+interface GigabitEthernet0/0
+ description customer HCMC-EDGE-RTR01
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+interface GigabitEthernet0/1
+ description customer HANOI-RND-RTR01
+ ip address 203.0.113.5 255.255.255.252
+ no shutdown
+interface GigabitEthernet0/2
+ description customer DANANG-LOG-RTR01
+ ip address 203.0.113.9 255.255.255.252
+ no shutdown
+ip route 203.0.113.0 255.255.255.0 Null0
+router bgp 64500
+ bgp router-id 192.0.2.1
+ network 192.0.2.1 mask 255.255.255.255
+ network 203.0.113.0 mask 255.255.255.0
+ neighbor 203.0.113.2 remote-as 65000
+ neighbor 203.0.113.6 remote-as 65000
+ neighbor 203.0.113.10 remote-as 65000
+end
+write memory

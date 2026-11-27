@@ -1,0 +1,22 @@
+enable
+configure terminal
+hostname DANANG-LOG-RTR01
+!
+! --- Voice first on the WAN: mark it EF in the IP type-of-service byte (K&R 4.3.1),
+! then send it from a priority queue (K&R 4.2.5 Packet Scheduling) ---
+access-list 120 permit udp any any range 16384 32767
+class-map match-any VOICE
+ match ip dscp ef
+ match access-group 120
+policy-map MARK-IN
+ class VOICE
+  set ip dscp ef
+policy-map WAN-OUT
+ class VOICE
+  priority percent 30
+interface GigabitEthernet0/0
+ service-policy output WAN-OUT
+interface GigabitEthernet0/1
+ service-policy input MARK-IN
+end
+write memory

@@ -1,0 +1,23 @@
+enable
+configure terminal
+hostname DANANG-LOG-SW01
+!
+! --- Routed links + Loopback0 ---
+interface Loopback0
+ ip address 10.30.255.2 255.255.255.255
+interface GigabitEthernet1/0/1
+ description to DANANG-LOG-RTR01
+ no switchport
+ ip address 10.30.255.66 255.255.255.252
+ no shutdown
+!
+! --- OSPF: link-state routing, Dijkstra shortest paths (K&R 5.2.1, 5.3) ---
+! Same style as the course reference lab ('router ospf' + 'network').
+router ospf 30
+ router-id 10.30.255.2
+ passive-interface default
+! ^ no OSPF towards PCs, but VLAN subnets are still advertised
+ no passive-interface GigabitEthernet1/0/1
+ network 10.30.0.0 0.0.255.255 area 0
+end
+write memory

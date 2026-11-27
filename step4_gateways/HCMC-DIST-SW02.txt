@@ -1,0 +1,70 @@
+enable
+configure terminal
+hostname HCMC-DIST-SW02
+!
+! --- Gateways for every VLAN (routing between VLANs, K&R 6.4.4, slide 6-76) ---
+! HSRP: two switches share virtual IP .1 -> hosts keep their gateway if one fails.
+! ip helper-address: forwards the DHCP broadcast to the central server (K&R 4.3.2).
+ip routing
+interface Vlan10
+ description EXEC_FINANCE
+ ip address 10.10.24.3 255.255.254.0
+ standby 10 ip 10.10.24.1
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan15
+ description CORP_STAFF_A
+ ip address 10.10.8.3 255.255.252.0
+ standby 15 ip 10.10.8.1
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan16
+ description CORP_STAFF_B
+ ip address 10.10.12.3 255.255.252.0
+ standby 16 ip 10.10.12.1
+ standby 16 priority 110
+ standby 16 preempt
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan40
+ description VOICE
+ ip address 10.10.0.3 255.255.248.0
+ standby 40 ip 10.10.0.1
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan50
+ description IOT
+ ip address 10.10.16.3 255.255.252.0
+ standby 50 ip 10.10.16.1
+ standby 50 priority 110
+ standby 50 preempt
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan60
+ description GUEST
+ ip address 10.10.20.3 255.255.252.0
+ standby 60 ip 10.10.20.1
+ standby 60 priority 110
+ standby 60 preempt
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan70
+ description SERVERS
+ ip address 10.10.26.3 255.255.254.0
+ standby 70 ip 10.10.26.1
+ standby 70 priority 110
+ standby 70 preempt
+ no shutdown
+interface Vlan80
+ description WLAN_AP
+ ip address 10.10.28.3 255.255.255.0
+ standby 80 ip 10.10.28.1
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan99
+ description MANAGEMENT
+ ip address 10.10.29.3 255.255.255.0
+ standby 99 ip 10.10.29.1
+ no shutdown
+end
+write memory

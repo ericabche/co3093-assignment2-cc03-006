@@ -1,0 +1,79 @@
+enable
+configure terminal
+hostname DANANG-LOG-SW01
+!
+! --- Gateways for every VLAN (routing between VLANs, K&R 6.4.4, slide 6-76) ---
+! HSRP: two switches share virtual IP .1 -> hosts keep their gateway if one fails.
+! ip helper-address: forwards the DHCP broadcast to the central server (K&R 4.3.2).
+ip routing
+interface Vlan10
+ description EXEC_FINANCE
+ ip address 10.30.72.1 255.255.255.128
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan30
+ description LOGISTICS_OPS
+ ip address 10.30.64.1 255.255.252.0
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan40
+ description VOICE
+ ip address 10.30.68.1 255.255.254.0
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan50
+ description IOT_ZONE1
+ ip address 10.30.0.1 255.255.248.0
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan51
+ description IOT_ZONE2
+ ip address 10.30.8.1 255.255.248.0
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan52
+ description IOT_ZONE3
+ ip address 10.30.16.1 255.255.248.0
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan53
+ description IOT_ZONE4
+ ip address 10.30.24.1 255.255.248.0
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan54
+ description IOT_ZONE5
+ ip address 10.30.32.1 255.255.248.0
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan55
+ description IOT_ZONE6
+ ip address 10.30.40.1 255.255.248.0
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan56
+ description IOT_ZONE7
+ ip address 10.30.48.1 255.255.248.0
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan57
+ description IOT_ZONE8
+ ip address 10.30.56.1 255.255.248.0
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan60
+ description GUEST
+ ip address 10.30.70.1 255.255.255.0
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan80
+ description WLAN_AP
+ ip address 10.30.71.1 255.255.255.0
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan99
+ description MANAGEMENT
+ ip address 10.30.72.129 255.255.255.128
+ no shutdown
+end
+write memory

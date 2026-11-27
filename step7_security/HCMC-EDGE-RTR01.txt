@@ -1,0 +1,14 @@
+enable
+configure terminal
+hostname HCMC-EDGE-RTR01
+!
+! --- NAT overload: all inside hosts share the public ISP address (K&R 4.3.3;
+! same commands as the course reference lab 'Multi-site network w. address translation') ---
+access-list 1 permit 10.10.0.0 0.0.255.255
+interface GigabitEthernet0/0
+ ip nat outside
+interface GigabitEthernet0/1
+ ip nat inside
+ip nat inside source list 1 interface GigabitEthernet0/0 overload
+end
+write memory

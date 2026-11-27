@@ -1,0 +1,11 @@
+enable
+configure terminal
+hostname HCMC-ACC-SW02
+!
+! Management address (used for SSH in Step 9)
+interface Vlan99
+ ip address 10.10.29.12 255.255.255.0
+ no shutdown
+ip default-gateway 10.10.29.1
+end
+write memory

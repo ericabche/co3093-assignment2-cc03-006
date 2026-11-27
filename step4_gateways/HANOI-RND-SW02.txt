@@ -1,0 +1,71 @@
+enable
+configure terminal
+hostname HANOI-RND-SW02
+!
+! --- Gateways for every VLAN (routing between VLANs, K&R 6.4.4, slide 6-76) ---
+! HSRP: two switches share virtual IP .1 -> hosts keep their gateway if one fails.
+! ip helper-address: forwards the DHCP broadcast to the central server (K&R 4.3.2).
+ip routing
+interface Vlan10
+ description EXEC_FINANCE
+ ip address 10.20.23.3 255.255.255.128
+ standby 10 ip 10.20.23.1
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan20
+ description RND_ENGINEERING
+ ip address 10.20.8.3 255.255.252.0
+ standby 20 ip 10.20.8.1
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan21
+ description RND_ENGINEERING_B
+ ip address 10.20.12.3 255.255.252.0
+ standby 21 ip 10.20.12.1
+ standby 21 priority 110
+ standby 21 preempt
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan25
+ description AI_LAB
+ ip address 10.20.18.3 255.255.254.0
+ standby 25 ip 10.20.18.1
+ standby 25 priority 110
+ standby 25 preempt
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan40
+ description VOICE
+ ip address 10.20.0.3 255.255.248.0
+ standby 40 ip 10.20.0.1
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan50
+ description IOT
+ ip address 10.20.16.3 255.255.254.0
+ standby 50 ip 10.20.16.1
+ standby 50 priority 110
+ standby 50 preempt
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan60
+ description GUEST
+ ip address 10.20.20.3 255.255.254.0
+ standby 60 ip 10.20.20.1
+ standby 60 priority 110
+ standby 60 preempt
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan80
+ description WLAN_AP
+ ip address 10.20.22.3 255.255.255.0
+ standby 80 ip 10.20.22.1
+ ip helper-address 10.10.26.10
+ no shutdown
+interface Vlan99
+ description MANAGEMENT
+ ip address 10.20.23.131 255.255.255.128
+ standby 99 ip 10.20.23.129
+ no shutdown
+end
+write memory

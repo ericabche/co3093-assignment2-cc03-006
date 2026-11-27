@@ -1,0 +1,38 @@
+enable
+configure terminal
+hostname HCMC-EDGE-RTR01
+!
+! --- 1. Link to the ISP (demarcation point) ---
+interface GigabitEthernet0/0
+ description to ISP-A
+ ip address 203.0.113.2 255.255.255.252
+ no shutdown
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+! ^ Internet: default route to the ISP
+!
+! --- 2. GRE tunnels to the other two sites (a virtual link over the Internet) ---
+interface Tunnel12
+ description tunnel to HANOI-RND-RTR01
+ ip address 10.254.0.1 255.255.255.252
+ tunnel source GigabitEthernet0/0
+ tunnel destination 203.0.113.6
+interface Tunnel13
+ description tunnel to DANANG-LOG-RTR01
+ ip address 10.254.0.5 255.255.255.252
+ tunnel source GigabitEthernet0/0
+ tunnel destination 203.0.113.10
+!
+! --- 3. Summary route: the whole site as ONE prefix (K&R 4.3.2, slide 4-59) ---
+ip route 10.10.0.0 255.255.0.0 Null0
+!
+! --- 4. BGP (K&R 5.4): eBGP to the ISP, iBGP to our other sites over the tunnels ---
+router bgp 65000
+ bgp router-id 10.10.255.1
+ no synchronization
+ network 10.10.0.0 mask 255.255.0.0
+ neighbor 203.0.113.1 remote-as 64500
+ neighbor 10.254.0.2 remote-as 65000
+ neighbor 10.254.0.6 remote-as 65000
+ no auto-summary
+end
+write memory

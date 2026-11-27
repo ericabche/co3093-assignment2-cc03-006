@@ -1,0 +1,30 @@
+enable
+configure terminal
+hostname HCMC-CORE-SW01
+!
+! --- Routed links + Loopback0 ---
+interface Loopback0
+ ip address 10.10.255.2 255.255.255.255
+interface GigabitEthernet1/0/1
+ description to HCMC-EDGE-RTR01
+ no switchport
+ ip address 10.10.255.66 255.255.255.252
+ no shutdown
+interface Port-channel11
+ description to HCMC-DIST-SW01
+ no switchport
+ ip address 10.10.255.69 255.255.255.252
+ no shutdown
+interface Port-channel12
+ description to HCMC-DIST-SW02
+ no switchport
+ ip address 10.10.255.73 255.255.255.252
+ no shutdown
+!
+! --- OSPF: link-state routing, Dijkstra shortest paths (K&R 5.2.1, 5.3) ---
+! Same style as the course reference lab ('router ospf' + 'network').
+router ospf 10
+ router-id 10.10.255.2
+ network 10.10.0.0 0.0.255.255 area 0
+end
+write memory

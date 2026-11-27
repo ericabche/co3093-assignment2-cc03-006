@@ -1,0 +1,25 @@
+enable
+configure terminal
+hostname HANOI-RND-RTR01
+!
+! --- Routed links + Loopback0 ---
+interface Loopback0
+ ip address 10.20.255.1 255.255.255.255
+interface GigabitEthernet0/1
+ description to HANOI-RND-SW01
+ ip address 10.20.255.65 255.255.255.252
+ no shutdown
+interface GigabitEthernet0/2
+ description to HANOI-RND-SW02
+ ip address 10.20.255.69 255.255.255.252
+ no shutdown
+!
+! --- OSPF: link-state routing, Dijkstra shortest paths (K&R 5.2.1, 5.3) ---
+! Same style as the course reference lab ('router ospf' + 'network').
+router ospf 20
+ router-id 10.20.255.1
+ network 10.20.0.0 0.0.255.255 area 0
+ default-information originate
+! ^ tells the site: unknown destinations -> edge router
+end
+write memory
