@@ -1,0 +1,66 @@
+enable
+configure terminal
+hostname HCMC-ACC-SW01
+!
+! --- VLANs: one VLAN = one broadcast domain (K&R 6.4.4, slides 6-73..6-76) ---
+vlan 10
+ name EXEC_FINANCE
+vlan 15
+ name CORP_STAFF_A
+vlan 16
+ name CORP_STAFF_B
+vlan 40
+ name VOICE
+vlan 50
+ name IOT
+vlan 60
+ name GUEST
+vlan 70
+ name SERVERS
+vlan 80
+ name WLAN_AP
+vlan 99
+ name MANAGEMENT
+vlan 999
+ name BLACKHOLE
+!
+! --- Trunks: one link carries all VLANs with an 802.1Q tag (K&R 6.4.4, slide 6-77) ---
+interface GigabitEthernet0/1
+ description to HCMC-DIST-SW01
+ switchport mode trunk
+ no shutdown
+interface GigabitEthernet0/2
+ description to HCMC-DIST-SW02
+ switchport mode trunk
+ no shutdown
+!
+! --- Host ports ---
+interface FastEthernet0/1
+ description PC-EXEC-01
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+interface FastEthernet0/2
+ description PC-STAFF-01
+ switchport mode access
+ switchport access vlan 15
+ spanning-tree portfast
+ no shutdown
+interface FastEthernet0/3
+ description PC-GUEST-01
+ switchport mode access
+ switchport access vlan 60
+ spanning-tree portfast
+ no shutdown
+!
+! --- Unused ports: VLAN 999 + shutdown ---
+interface range FastEthernet0/4 - 24
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+!
+! --- Rapid STP: blocks loops; we choose the root ourselves ---
+spanning-tree mode rapid-pvst
+end
+write memory

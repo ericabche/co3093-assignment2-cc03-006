@@ -1,0 +1,69 @@
+enable
+configure terminal
+hostname DANANG-LOG-SW01
+!
+! --- VLANs: one VLAN = one broadcast domain (K&R 6.4.4, slides 6-73..6-76) ---
+vlan 10
+ name EXEC_FINANCE
+vlan 30
+ name LOGISTICS_OPS
+vlan 40
+ name VOICE
+vlan 50
+ name IOT_ZONE1
+vlan 51
+ name IOT_ZONE2
+vlan 52
+ name IOT_ZONE3
+vlan 53
+ name IOT_ZONE4
+vlan 54
+ name IOT_ZONE5
+vlan 55
+ name IOT_ZONE6
+vlan 56
+ name IOT_ZONE7
+vlan 57
+ name IOT_ZONE8
+vlan 60
+ name GUEST
+vlan 80
+ name WLAN_AP
+vlan 99
+ name MANAGEMENT
+vlan 999
+ name BLACKHOLE
+!
+! --- Trunks: one link carries all VLANs with an 802.1Q tag (K&R 6.4.4, slide 6-77) ---
+!
+! --- Host ports ---
+interface GigabitEthernet1/0/2
+ description PC-LOG-01
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+ no shutdown
+interface GigabitEthernet1/0/3
+ description IOT-SCANNER-01
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+ no shutdown
+interface GigabitEthernet1/0/4
+ description PC-GUEST-03
+ switchport mode access
+ switchport access vlan 60
+ spanning-tree portfast
+ no shutdown
+!
+! --- Unused ports: VLAN 999 + shutdown ---
+interface range GigabitEthernet1/0/5 - 24
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+!
+! --- Rapid STP: blocks loops; we choose the root ourselves ---
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,30,40,50,51,52,53,54,55,56,57,60,80,99 root primary
+end
+write memory

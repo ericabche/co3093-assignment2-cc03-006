@@ -1,0 +1,18 @@
+enable
+configure terminal
+hostname HCMC-CORE-SW01
+!
+! The core has only routed links: no VLANs, no STP.
+! routed EtherChannels (IP addresses in Step 5)
+interface range GigabitEthernet1/0/2 - 3
+ no switchport
+ channel-group 11 mode active
+ no shutdown
+interface range GigabitEthernet1/0/4 - 5
+ no switchport
+ channel-group 12 mode active
+ no shutdown
+interface range GigabitEthernet1/0/6 - 24
+ shutdown
+end
+write memory
