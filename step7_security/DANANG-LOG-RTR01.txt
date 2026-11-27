@@ -1,6 +1,7 @@
 enable
 configure terminal
 hostname DANANG-LOG-RTR01
+no ip domain-lookup
 !
 ! --- NAT overload: all inside hosts share the public ISP address (K&R 4.3.3;
 ! same commands as the course reference lab 'Multi-site network w. address translation') ---
@@ -10,5 +11,17 @@ interface GigabitEthernet0/0
 interface GigabitEthernet0/1
  ip nat inside
 ip nat inside source list 1 interface GigabitEthernet0/0 overload
+!
+! --- Hardening: SSH version 2 only (no Telnet), web server off. SNMP is not enabled. ---
+! Change CHANGE-ME to your own password before pasting.
+ip domain-name tvi.lab
+username admin privilege 15 secret CHANGE-ME
+crypto key generate rsa
+1024
+ip ssh version 2
+no ip http server
+line vty 0 4
+ transport input ssh
+ login local
 end
 write memory

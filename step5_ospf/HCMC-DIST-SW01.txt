@@ -1,6 +1,7 @@
 enable
 configure terminal
 hostname HCMC-DIST-SW01
+no ip domain-lookup
 !
 ! --- Routed links + Loopback0 ---
 interface Loopback0
@@ -21,5 +22,43 @@ router ospf 10
  no passive-interface Vlan99
 ! ^ backup path via the partner switch (failover demo)
  network 10.10.0.0 0.0.255.255 area 0
+!
+! --- IPv6 dual-stack (K&R 4.3.4) + OSPFv3 = OSPF for IPv6 ---
+ipv6 unicast-routing
+ipv6 router ospf 10
+ router-id 10.10.255.3
+interface Loopback0
+ ipv6 address 2001:db8:100:1f00::3/128
+ ipv6 ospf 10 area 0
+interface Port-channel11
+ ipv6 address 2001:db8:100:1f02::2/64
+ ipv6 ospf 10 area 0
+interface Vlan10
+ ipv6 address 2001:db8:100:1010::2/64
+ ipv6 ospf 10 area 0
+interface Vlan15
+ ipv6 address 2001:db8:100:1015::2/64
+ ipv6 ospf 10 area 0
+interface Vlan16
+ ipv6 address 2001:db8:100:1016::2/64
+ ipv6 ospf 10 area 0
+interface Vlan40
+ ipv6 address 2001:db8:100:1040::2/64
+ ipv6 ospf 10 area 0
+interface Vlan50
+ ipv6 address 2001:db8:100:1050::2/64
+ ipv6 ospf 10 area 0
+interface Vlan60
+ ipv6 address 2001:db8:100:1060::2/64
+ ipv6 ospf 10 area 0
+interface Vlan70
+ ipv6 address 2001:db8:100:1070::2/64
+ ipv6 ospf 10 area 0
+interface Vlan80
+ ipv6 address 2001:db8:100:1080::2/64
+ ipv6 ospf 10 area 0
+interface Vlan99
+ ipv6 address 2001:db8:100:1099::2/64
+ ipv6 ospf 10 area 0
 end
 write memory

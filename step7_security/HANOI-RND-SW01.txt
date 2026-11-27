@@ -1,6 +1,7 @@
 enable
 configure terminal
 hostname HANOI-RND-SW01
+no ip domain-lookup
 !
 ! --- Guest = Internet only. Packet filter, first match wins (K&R 8.9.1) ---
 ip access-list extended GUEST-IN
@@ -10,5 +11,25 @@ ip access-list extended GUEST-IN
  permit ip any any
 interface Vlan60
  ip access-group GUEST-IN in
+! --- IoT = servers + Internet only ---
+ip access-list extended IOT-IN
+ permit udp any any eq bootps
+ permit ip any 10.10.26.0 0.0.1.255
+ deny ip any 10.0.0.0 0.255.255.255
+ permit ip any any
+interface Vlan50
+ ip access-group IOT-IN in
+!
+! --- Hardening: SSH version 2 only (no Telnet), web server off. SNMP is not enabled. ---
+! Change CHANGE-ME to your own password before pasting.
+ip domain-name tvi.lab
+username admin privilege 15 secret CHANGE-ME
+crypto key generate rsa
+1024
+ip ssh version 2
+no ip http server
+line vty 0 4
+ transport input ssh
+ login local
 end
 write memory

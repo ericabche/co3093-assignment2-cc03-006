@@ -1,6 +1,7 @@
 enable
 configure terminal
 hostname HANOI-RND-SW01
+no ip domain-lookup
 !
 ! --- Routed links + Loopback0 ---
 interface Loopback0
@@ -21,5 +22,43 @@ router ospf 20
  no passive-interface Vlan99
 ! ^ backup path via the partner switch (failover demo)
  network 10.20.0.0 0.0.255.255 area 0
+!
+! --- IPv6 dual-stack (K&R 4.3.4) + OSPFv3 = OSPF for IPv6 ---
+ipv6 unicast-routing
+ipv6 router ospf 20
+ router-id 10.20.255.2
+interface Loopback0
+ ipv6 address 2001:db8:100:2f00::2/128
+ ipv6 ospf 20 area 0
+interface GigabitEthernet1/0/1
+ ipv6 address 2001:db8:100:2f01::2/64
+ ipv6 ospf 20 area 0
+interface Vlan10
+ ipv6 address 2001:db8:100:2010::2/64
+ ipv6 ospf 20 area 0
+interface Vlan20
+ ipv6 address 2001:db8:100:2020::2/64
+ ipv6 ospf 20 area 0
+interface Vlan21
+ ipv6 address 2001:db8:100:2021::2/64
+ ipv6 ospf 20 area 0
+interface Vlan25
+ ipv6 address 2001:db8:100:2025::2/64
+ ipv6 ospf 20 area 0
+interface Vlan40
+ ipv6 address 2001:db8:100:2040::2/64
+ ipv6 ospf 20 area 0
+interface Vlan50
+ ipv6 address 2001:db8:100:2050::2/64
+ ipv6 ospf 20 area 0
+interface Vlan60
+ ipv6 address 2001:db8:100:2060::2/64
+ ipv6 ospf 20 area 0
+interface Vlan80
+ ipv6 address 2001:db8:100:2080::2/64
+ ipv6 ospf 20 area 0
+interface Vlan99
+ ipv6 address 2001:db8:100:2099::2/64
+ ipv6 ospf 20 area 0
 end
 write memory

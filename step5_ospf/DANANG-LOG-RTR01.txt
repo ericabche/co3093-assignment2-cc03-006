@@ -1,6 +1,7 @@
 enable
 configure terminal
 hostname DANANG-LOG-RTR01
+no ip domain-lookup
 !
 ! --- Routed links + Loopback0 ---
 interface Loopback0
@@ -17,5 +18,16 @@ router ospf 30
  network 10.30.0.0 0.0.255.255 area 0
  default-information originate
 ! ^ tells the site: unknown destinations -> edge router
+!
+! --- IPv6 dual-stack (K&R 4.3.4) + OSPFv3 = OSPF for IPv6 ---
+ipv6 unicast-routing
+ipv6 router ospf 30
+ router-id 10.30.255.1
+interface Loopback0
+ ipv6 address 2001:db8:100:3f00::1/128
+ ipv6 ospf 30 area 0
+interface GigabitEthernet0/1
+ ipv6 address 2001:db8:100:3f01::1/64
+ ipv6 ospf 30 area 0
 end
 write memory

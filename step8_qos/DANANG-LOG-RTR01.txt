@@ -1,19 +1,28 @@
 enable
 configure terminal
 hostname DANANG-LOG-RTR01
+no ip domain-lookup
 !
-! --- Voice first on the WAN: mark it EF in the IP type-of-service byte (K&R 4.3.1),
+! --- Voice first, video second: mark voice EF and video AF31 in the IP header (K&R 4.3.1),
 ! then send it from a priority queue (K&R 4.2.5 Packet Scheduling) ---
 access-list 120 permit udp any any range 16384 32767
+access-list 121 permit udp any any range 5004 5005
 class-map match-any VOICE
  match ip dscp ef
  match access-group 120
+class-map match-any VIDEO
+ match ip dscp af31
+ match access-group 121
 policy-map MARK-IN
  class VOICE
   set ip dscp ef
+ class VIDEO
+  set ip dscp af31
 policy-map WAN-OUT
  class VOICE
   priority percent 30
+ class VIDEO
+  bandwidth percent 20
 interface GigabitEthernet0/0
  service-policy output WAN-OUT
 interface GigabitEthernet0/1

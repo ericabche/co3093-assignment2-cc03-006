@@ -1,6 +1,7 @@
 enable
 configure terminal
 hostname DANANG-LOG-SW01
+no ip domain-lookup
 !
 ! --- Routed links + Loopback0 ---
 interface Loopback0
@@ -19,5 +20,58 @@ router ospf 30
 ! ^ no OSPF towards PCs, but VLAN subnets are still advertised
  no passive-interface GigabitEthernet1/0/1
  network 10.30.0.0 0.0.255.255 area 0
+!
+! --- IPv6 dual-stack (K&R 4.3.4) + OSPFv3 = OSPF for IPv6 ---
+ipv6 unicast-routing
+ipv6 router ospf 30
+ router-id 10.30.255.2
+interface Loopback0
+ ipv6 address 2001:db8:100:3f00::2/128
+ ipv6 ospf 30 area 0
+interface GigabitEthernet1/0/1
+ ipv6 address 2001:db8:100:3f01::2/64
+ ipv6 ospf 30 area 0
+interface Vlan10
+ ipv6 address 2001:db8:100:3010::1/64
+ ipv6 ospf 30 area 0
+interface Vlan30
+ ipv6 address 2001:db8:100:3030::1/64
+ ipv6 ospf 30 area 0
+interface Vlan40
+ ipv6 address 2001:db8:100:3040::1/64
+ ipv6 ospf 30 area 0
+interface Vlan50
+ ipv6 address 2001:db8:100:3050::1/64
+ ipv6 ospf 30 area 0
+interface Vlan51
+ ipv6 address 2001:db8:100:3051::1/64
+ ipv6 ospf 30 area 0
+interface Vlan52
+ ipv6 address 2001:db8:100:3052::1/64
+ ipv6 ospf 30 area 0
+interface Vlan53
+ ipv6 address 2001:db8:100:3053::1/64
+ ipv6 ospf 30 area 0
+interface Vlan54
+ ipv6 address 2001:db8:100:3054::1/64
+ ipv6 ospf 30 area 0
+interface Vlan55
+ ipv6 address 2001:db8:100:3055::1/64
+ ipv6 ospf 30 area 0
+interface Vlan56
+ ipv6 address 2001:db8:100:3056::1/64
+ ipv6 ospf 30 area 0
+interface Vlan57
+ ipv6 address 2001:db8:100:3057::1/64
+ ipv6 ospf 30 area 0
+interface Vlan60
+ ipv6 address 2001:db8:100:3060::1/64
+ ipv6 ospf 30 area 0
+interface Vlan80
+ ipv6 address 2001:db8:100:3080::1/64
+ ipv6 ospf 30 area 0
+interface Vlan99
+ ipv6 address 2001:db8:100:3099::1/64
+ ipv6 ospf 30 area 0
 end
 write memory
