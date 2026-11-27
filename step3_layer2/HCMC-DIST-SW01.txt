@@ -1,0 +1,63 @@
+enable
+configure terminal
+hostname HCMC-DIST-SW01
+!
+! --- VLANs: one VLAN = one broadcast domain (K&R 6.4.4, slides 6-73..6-76) ---
+vlan 10
+ name EXEC_FINANCE
+vlan 15
+ name CORP_STAFF_A
+vlan 16
+ name CORP_STAFF_B
+vlan 40
+ name VOICE
+vlan 50
+ name IOT
+vlan 60
+ name GUEST
+vlan 70
+ name SERVERS
+vlan 80
+ name WLAN_AP
+vlan 99
+ name MANAGEMENT
+vlan 999
+ name BLACKHOLE
+!
+! --- Trunks: one link carries all VLANs with an 802.1Q tag (K&R 6.4.4, slide 6-77) ---
+! routed EtherChannel to HCMC-CORE-SW01 (IP address in Step 5)
+interface range GigabitEthernet1/0/1 - 2
+ no switchport
+ channel-group 11 mode active
+ no shutdown
+! EtherChannel: two cables work as one link (LACP 'active')
+interface range GigabitEthernet1/0/3 - 4
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+ no shutdown
+interface GigabitEthernet1/0/5
+ description to HCMC-ACC-SW01
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ no shutdown
+interface GigabitEthernet1/0/6
+ description to HCMC-ACC-SW02
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ no shutdown
+!
+! --- Host ports ---
+!
+! --- Unused ports: VLAN 999 + shutdown ---
+interface range GigabitEthernet1/0/7 - 24
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+!
+! --- Rapid STP: blocks loops; we choose the root ourselves ---
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,15,40,80,99 root primary
+spanning-tree vlan 16,50,60,70 root secondary
+end
+write memory
