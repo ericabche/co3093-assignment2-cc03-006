@@ -1,12 +1,36 @@
-" inventory.yaml
-YAML
+# Devices the script prepares configs for (same format as the starter code; no passwords here).
+# ip = management address (Loopback0, or VLAN 99 for the access switches).
 devices:
- - hostname: HCMC-CORE-SW01
- ip: 192.168.1.10
- device_type: cisco_ios
- - hostname: HANOI-RND-SW01
- ip: 192.168.2.10
- device_type: cisco_ios
- - hostname: DANANG-LOG-SW01
- ip: 192.168.3.10
- device_type: cisco_ios " 
+  - hostname: HCMC-CORE-SW01
+    ip: 10.10.255.2
+    device_type: cisco_ios
+    port: 22
+  - hostname: HCMC-DIST-SW01
+    ip: 10.10.255.3
+    device_type: cisco_ios
+    port: 22
+  - hostname: HCMC-DIST-SW02
+    ip: 10.10.255.4
+    device_type: cisco_ios
+    port: 22
+  - hostname: HCMC-ACC-SW01
+    ip: 10.10.29.11
+    device_type: cisco_ios
+    port: 22
+  - hostname: HCMC-ACC-SW02
+    ip: 10.10.29.12
+    device_type: cisco_ios
+    port: 22
+  - hostname: HANOI-RND-SW01
+    ip: 10.20.255.2
+    device_type: cisco_ios
+    port: 22
+  - hostname: HANOI-RND-SW02
+    ip: 10.20.255.3
+    device_type: cisco_ios
+    port: 22
+  - hostname: DANANG-LOG-SW01
+    ip: 10.30.255.2
+    device_type: cisco_ios
+    port: 22
+
