@@ -1,69 +1,79 @@
-# TVI network – Packet Tracer 9.0.1 (simple version)
+# TVI network – CO3093 Assignment 2 (CC03, Group 06)
 
-Approved to make it in Packet Tracer and do a simple solution.
-Topology: `TVI_Topology.drawio`, page 2. Addresses: `TVI_IP_Addressing_Plan.xlsx`.
+Large enterprise network for TechViet Innovations (HQ Ho Chi Minh City, R&D Hanoi, logistics Da Nang),
+built in **Cisco Packet Tracer 9.0.1**. The instructor approved Packet Tracer and asked for a simple solution.
 
-## Build it in 5 steps
+## Folders
 
-1. **Place the devices** :
-   ISR **2911** for the 3 edge routers and ISP-A, Catalyst **3650-24PS** for CORE/DIST/Hanoi/Da Nang
-   switches, **2960-24TT** for the HQ access switches, PCs and one Server-PT.
-   ⚠ A 3650 in Packet Tracer has **no power supply**: drag `AC-POWER-SUPPLY` into it in the *Physical* tab first.
-2. **Cable** them as on page 2 (copper straight-through; the interface names are on every link).
-3. **Paste the configs**: open each device's CLI and paste `ALL_IN_ONE/<device>.txt`.
-   (The same commands are also split by step in `step3_…` to `step8_…` if you want to build step by step.)
-4. **Server** `SRV-DHCP-DNS`: follow `server/SRV-DHCP-DNS_setup.md` (static IP, 8 DHCP pools, DNS, TFTP on).
-5. **PCs**: *Desktop → IP Configuration → DHCP*. AUTOMATION-01 is static: 10.10.29.100/24, gateway 10.10.29.1.
-
-Wait about 1 minute after pasting (STP, OSPF and BGP need time to converge).
+| Folder | What is in it |
+|---|---|
+| `step1_topology` | Topology diagram (`TVI_Topology.drawio`; page 1 logical, page 2 the Packet Tracer lab with interfaces) |
+| `step2_ip_plan` | IP addressing plan (`TVI_IP_Addressing_Plan.xlsx`, same content in `IP_PLAN.md`) |
+| `step3_layer2` … `step8_qos` | The commands for each step, one `.txt` file per device, and the Packet Tracer file after that step (`TVI_stepN.pkt`) |
+| `step4_gateways/SRV-DHCP-DNS_setup.md` | How the central DHCP/DNS/TFTP server is set up |
+| `step9_automation/automation_project` | Python automation (starter code, Option A) |
+| `docs/screenshots/stepN` | Verification screenshots used in the report |
 
 ## What each step does (and where it is in the curriculum)
 
 | Step | Folder | In one sentence | Curriculum |
 |---|---|---|---|
-| 3 | `step3_layer2` | VLANs, 802.1Q trunks, LACP EtherChannel, Rapid STP with a chosen root | K&R 6.4.4, slides 6-73 to 6-78 (STP/LACP not in K&R) |
-| 4 | `step4_gateways` | One gateway per VLAN; HSRP shares IP .1 between two switches; DHCP relay to the HQ server | K&R 6.4.4 (routing between VLANs), 4.3.2 (DHCP), CO3094 Lab 2 |
-| 5 | `step5_ospf` | OSPF inside each site; Loopback0 on every router/L3 switch | K&R 5.2.1, 5.3; course reference lab |
-| 6 | `step6_wan_bgp` | ISP link + default route, GRE tunnels between the 3 sites, eBGP to the ISP, iBGP between sites, one summary route per site | K&R 5.4, 4.3.2 (slide 4-59) |
-| 7 | `step7_security` | NAT overload, Guest = Internet only, DHCP snooping + DAI | K&R 4.3.3, 8.9.1, 6.4.1; NAT reference lab |
-| 8 | `step8_qos` | Voice (EF) goes first on the WAN | K&R 4.3.1, 4.2.5 |
-| 9 | `step9_automation` | Python writes the config files (Infrastructure-as-Code) | K&R 5.7 |
-| + | `optional_ipv6`, `optional_ipsec` | IPv6 dual-stack inside the sites; encrypt the tunnels | K&R 4.3.4, 8.7 |
+| 3 | `step3_layer2` | VLANs, 802.1Q trunks, LACP EtherChannel, Rapid STP with a chosen root | K&R 6.4.4, slides 6-73 to 6-78 |
+| 4 | `step4_gateways` | One gateway per VLAN; HSRP shares IP .1 between two switches; DHCP relay to the HQ server | K&R 6.4.4, 4.3.2 (DHCP), CO3094 Lab 2 |
+| 5 | `step5_ospf` | OSPF inside each site, Loopback0 on every router/L3 switch, IPv6 addresses + OSPFv3 (dual-stack) | K&R 5.3, 4.3.4 |
+| 6 | `step6_wan_bgp` | ISP link + default route, GRE tunnels between the 3 sites, one private AS per site (65001–65003), eBGP to the ISP and between sites, one summary route per site | K&R 5.4, 4.3.2 (slide 4-59) |
+| 7 | `step7_security` | NAT overload, Guest = Internet only, IoT = servers + Internet only, DHCP snooping + DAI, SSH only | K&R 4.3.3, 8.9.1, 6.4.1 |
+| 8 | `step8_qos` | Voice (EF) goes first, video (AF31) second on the WAN | K&R 4.2.5, 4.3.1 |
+| 9 | `step9_automation` | Python pushes the baseline and VLANs and backs up before/after | K&R 5.7 |
 
-Why iBGP needs no extra tricks: the three tunnels form a **full mesh**, so every site talks
-directly to the others (K&R 5.4.2). The ISP also hears our 10.x routes, but our routers ignore
-them when they come back, because the AS-PATH already contains our own AS 65000 (loop prevention, K&R 5.4).
+Why one AS per site: each site is its own private AS (65001 HCMC, 65002 Hanoi, 65003 Da Nang), so every
+BGP session is eBGP (K&R 5.4). The routes between the sites are learned directly over the tunnels
+(AS-path `6500x`). The ISP (AS 64500) also passes them on, but that path is longer (`64500 6500x`),
+so BGP picks the tunnel (shortest AS-path, K&R 5.4.3).
+
+## Build it from scratch
+
+1. Place the devices: ISR 2911 (3 edge routers + ISP-A), Catalyst 3650-24PS (CORE, DIST, Hanoi and Da Nang
+   switches), 2960-24TT (HQ access switches), PCs and one Server-PT.
+   A 3650 in Packet Tracer has no power supply: drag `AC-POWER-SUPPLY` into it in the *Physical* tab first.
+2. Cable them as on page 2 of the topology.
+3. Paste the `.txt` files step by step (`step3_layer2` → `step8_qos`) into each device's CLI.
+   The `admin` password in `step7_security` is the placeholder `CHANGE-ME`; change it before you paste.
+4. Set up the server with `step4_gateways/SRV-DHCP-DNS_setup.md`.
+5. PCs: *Desktop → IP Configuration → DHCP*. AUTOMATION-01 is static: 10.10.29.100/24, gateway 10.10.29.1.
+
+After opening a `.pkt` file, press *Fast Forward Time* a few times (STP, OSPF and BGP need about a minute).
 
 ## Step 9 – automation
 
-Packet Tracer devices cannot be reached by Netmiko from a real computer, so the starter code
-was changed to **generate** the commands instead of sending them:
+```
+step9_automation/automation_project/
+├── inventory.yaml      ← switches, IPs, device type, SSH port (no passwords)
+├── auto_provision.py   ← the starter code, changes marked with # CHANGED:
+├── backups/
+└── logs/
+```
 
-1. Paste `ssh_bootstrap.txt` on each switch once (creates the user for AAA and enables SSH).
-2. On your own computer: `pip install pyyaml`, then `python3 generate_configs.py`.
-3. Paste each `generated/<switch>.txt` into that switch (privileged EXEC `#`).
-   It backs up to TFTP **before**, applies baseline + VLANs 10/20/30/99, then backs up **after**.
-4. Show in the demo: the backups on the server (*Services → TFTP*), `logs/automation.log`, `show vlan brief`.
+`pip install netmiko pyyaml`, then in `automation_project/`:
 
-Requirement check: external inventory (`inventory.yaml`) ✓ · no passwords in code ✓ ·
-baseline AAA/NTP/Syslog/banner + VLANs from `payload.yaml` ✓ · timestamped `_backup.cfg` before and after ✓ ·
-logging ✓ · one bad device does not stop the rest ✓ · running it twice is safe (the same IOS commands change nothing) ✓.
+- **Real or emulated switches:** `python3 auto_provision.py`. Asks for the SSH user and password
+  (or reads `TVI_USER` / `TVI_PASS`), backs up before and after, sends only the missing lines
+  (idempotent) and logs errors to `logs/automation.log`.
+- **Packet Tracer:** `python3 auto_provision.py --packet-tracer`. Packet Tracer cannot be reached over SSH
+  from a real computer, so the script writes `backups/<switch>_<timestamp>_change.txt`.
+  Paste it into the switch: it backs up to the TFTP server before and after the change.
 
-## Tests for the report and the 15-minute demo
+## Tests (screenshots in `docs/screenshots`)
 
-| Test | Command / action | Expected |
-|---|---|---|
-| DHCP across sites | PC-RND-01: `ipconfig` | 10.20.8.21, gateway 10.20.8.1 |
-| VLAN / trunk / LACP | `show vlan brief`, `show interfaces trunk`, `show etherchannel summary` | VLANs present, trunks up, `Po1(SU)`, `Po11(RU)` |
-| STP root | `show spanning-tree vlan 10` on DIST-SW01 | "This bridge is the root" |
-| HSRP | `show standby brief` | Active/Standby as in the IP plan |
-| OSPF | `show ip ospf neighbor`, `show ip route ospf` | Neighbours `FULL`, all loopbacks in the table |
-| BGP | `show ip bgp summary`, `show ip bgp` | 3 neighbours up; 10.10/16, 10.20/16, 10.30/16 |
-| End-to-end | PC-EXEC-01: `tracert 10.20.8.21` | Path goes through Tunnel12 (10.254.0.2) |
-| Internet + NAT | PC-EXEC-01: `ping 192.0.2.1`, then `show ip nat translations` on HCMC-EDGE-RTR01 | Reply; translation to 203.0.113.2 |
-| Guest isolation | PC-GUEST-01: `ping 10.10.24.21` and `ping 192.0.2.1` | First **fails**, second works |
-| **Failover** | PC-EXEC-01: `ping -t 10.20.255.1`; on HCMC-CORE-SW01 `interface Port-channel11` → `shutdown` | A few timeouts, then replies again (via DIST-SW02) |
-| QoS | Simulation mode → *Add Complex PDU*, UDP dst port 16384, then `show policy-map interface GigabitEthernet0/0` | VOICE class counters go up |
-
-If Packet Tracer rejects a line (for example `priority percent 30` or `ip arp inspection`),
-skip it and write that in the report because Packet Tracer has limits.
+| Step | Test | Command | Expected |
+|---|---|---|---|
+| 4 | HSRP | `show standby brief` on DIST-SW01/02 | Active/Standby split per VLAN |
+| 4 | Gateway failover | PC-STAFF-01 `ping -t 10.10.8.1`, `shutdown` on DIST-SW01 `interface vlan 15` | DIST-SW02 goes Standby → Active |
+| 5 | OSPF / OSPFv3 | `show ip ospf neighbor`, `show ipv6 ospf neighbor`, `show ip route ospf` | Neighbours `FULL`, all HCMC subnets learned |
+| 6 | BGP | `show ip bgp summary`, `show ip route bgp` on HCMC-EDGE-RTR01 | 3 neighbours up; 10.20/16 and 10.30/16 via the tunnels |
+| 6 | DHCP over the WAN | PC-RND-01 `ipconfig` | Address from 10.20.8.0/22 from the server in HCMC |
+| 6 | End-to-end | PC-STAFF-01 `tracert <PC-RND-01>` | Path goes through 10.254.0.2 (Tunnel12) |
+| 7 | NAT | PC-STAFF-01 `ping 192.0.2.1`, then `show ip nat translations` on HCMC-EDGE-RTR01 | Reply; translated to 203.0.113.2 |
+| 7 | Guest / IoT isolation | PC-GUEST-01 and IOT-SCANNER-01 `ping` | Internet (and servers for IoT) work, other internal networks blocked |
+| 7 | DHCP snooping | `show ip dhcp snooping` on HCMC-ACC-SW01 | Only the uplinks are trusted |
+| 8 | QoS | `show policy-map` on HCMC-EDGE-RTR01 | VOICE priority 30 %, VIDEO 20 % |

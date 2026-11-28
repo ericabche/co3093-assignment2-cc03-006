@@ -1,6 +1,7 @@
 enable
 configure terminal
 hostname ISP-A-RTR01
+no ip domain-lookup
 !
 ! Simulated ISP (not TVI equipment)
 interface Loopback0
@@ -23,8 +24,8 @@ router bgp 64500
  bgp router-id 192.0.2.1
  network 192.0.2.1 mask 255.255.255.255
  network 203.0.113.0 mask 255.255.255.0
- neighbor 203.0.113.2 remote-as 65000
- neighbor 203.0.113.6 remote-as 65000
- neighbor 203.0.113.10 remote-as 65000
+ neighbor 203.0.113.2 remote-as 65001
+ neighbor 203.0.113.6 remote-as 65002
+ neighbor 203.0.113.10 remote-as 65003
 end
 write memory

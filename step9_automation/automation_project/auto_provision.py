@@ -76,12 +76,13 @@ def write_for_packet_tracer(dev):
     # CHANGED: Packet Tracer mode - write the commands instead of sending them.
     # The two lines after 'copy' answer the switch's questions (server, file name).
     hostname, ts = dev['hostname'], timestamp()
-    lines = ['enable', 'show ip interface brief',
+    # CHANGED: no long 'show' output here - in Packet Tracer its '--More--' eats the next pasted line
+    lines = ['enable',
              'copy running-config tftp:', TFTP_SERVER, f'{hostname}_{ts}_before_backup.cfg',
              'configure terminal'] + CONFIG_COMMANDS + [f'banner motd %{BANNER}%']
     for vlan_id, name in VLANS.items():
         lines += [f'vlan {vlan_id}', f'name {name}']
-    lines += ['end', 'write memory', 'show ip interface brief',
+    lines += ['end', 'write memory',
               'copy running-config tftp:', TFTP_SERVER, f'{hostname}_{ts}_after_backup.cfg']
     filename = f"backups/{hostname}_{ts}_change.txt"
     with open(filename, 'w') as f:

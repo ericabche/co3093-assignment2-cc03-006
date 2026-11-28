@@ -1,6 +1,7 @@
 enable
 configure terminal
 hostname HANOI-RND-RTR01
+no ip domain-lookup
 !
 ! --- 1. Link to the ISP (demarcation point) ---
 interface GigabitEthernet0/0
@@ -25,14 +26,14 @@ interface Tunnel23
 ! --- 3. Summary route: the whole site as ONE prefix (K&R 4.3.2, slide 4-59) ---
 ip route 10.20.0.0 255.255.0.0 Null0
 !
-! --- 4. BGP (K&R 5.4): eBGP to the ISP, iBGP to our other sites over the tunnels ---
-router bgp 65000
+! --- 4. BGP (K&R 5.4): one private AS per site, eBGP to the ISP and to the other sites ---
+router bgp 65002
  bgp router-id 10.20.255.1
  no synchronization
  network 10.20.0.0 mask 255.255.0.0
  neighbor 203.0.113.5 remote-as 64500
- neighbor 10.254.0.1 remote-as 65000
- neighbor 10.254.0.10 remote-as 65000
+ neighbor 10.254.0.1 remote-as 65001
+ neighbor 10.254.0.10 remote-as 65003
  no auto-summary
 end
 write memory
