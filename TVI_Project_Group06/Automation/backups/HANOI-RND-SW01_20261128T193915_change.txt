@@ -1,0 +1,23 @@
+enable
+copy running-config tftp:
+10.10.26.10
+HANOI-RND-SW01_20261128T193915_before_backup.cfg
+configure terminal
+aaa new-model
+aaa authentication login default local
+ntp server 10.10.26.10
+logging host 10.10.26.10
+banner motd %Unauthorized access to TVI Corporate Infrastructure is prohibited.%
+vlan 10
+name EXEC_FINANCE
+vlan 20
+name RND_ENGINEERING
+vlan 30
+name LOGISTICS_OPS
+vlan 99
+name MANAGEMENT
+end
+write memory
+copy running-config tftp:
+10.10.26.10
+HANOI-RND-SW01_20261128T193915_after_backup.cfg
